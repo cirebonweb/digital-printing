@@ -126,4 +126,4 @@ _modules/*
 /phpunit.xml
 
 # Custom
-# /dokumen/
+!/public/vendor/
