@@ -1,0 +1,76 @@
+<?php
+
+namespace App\Controllers\Master;
+
+use App\Controllers\BaseController;
+use App\Controllers\Traits\CrudTrait;
+use App\Models\HargaTipeModel;
+use App\Models\ProdukModel;
+use CodeIgniter\Database\BaseBuilder;
+
+class HargaTipe extends BaseController
+{
+    use CrudTrait;
+
+    protected HargaTipeModel $model;
+    protected ProdukModel $produkModel;
+    protected $searchable = ['b.nama', 'c.nama'];
+    protected $orderable = ['a.id', 'b.nama', 'c.nama', 'c.harga', 'a.harga'];
+
+    public function __construct()
+    {
+        $this->model = new HargaTipeModel();
+        $this->produkModel = new ProdukModel();
+    }
+
+    public function index(): string
+    {
+        return view('master/harga_tipe', [
+            'pageTitle'        => 'Tipe Harga',
+            'subTitle'         => 'Harga produk berdasarkan tipe konsumen',
+            'navigasi'         => '<a href="/master">Master</a> &nbsp;',
+            'menuProduk'       => $this->produkModel->getDropdown()
+        ]);
+    }
+
+    protected function filterTabel(BaseBuilder $builder): BaseBuilder
+    {
+        $builder = $this->model->tabel();
+        $filterKonsumenTipe = $this->request->getPost('filter_konsumen_tipe');
+
+        if ($filterKonsumenTipe !== null && $filterKonsumenTipe !== '') {
+            $builder->where('a.konsumen_tipe_id', $filterKonsumenTipe);
+        }
+
+        return $builder;
+    }
+
+    protected function dataTabel(\stdClass $row): array
+    {
+        $aksi = '<div class="btn-group" role="group">';
+        $aksi .= '<button class="btn btn-sm btn-dark" type="button" onclick="simpan(' . $row->id . ')">edit</button>';
+        $aksi .= '<button class="btn btn-sm btn-danger" type="button" onclick="hapus(' . $row->id . ')">hapus</button>';
+        $aksi .= '</div>';
+
+        return [
+            $row->id,
+            $row->tipe,
+            $row->produk,
+            $row->harga_produk,
+            $row->harga,
+            $aksi,
+            $row->created_at,
+            $row->updated_at
+        ];
+    }
+
+    protected function dataSimpan(): array
+    {
+        return [
+            'id'               => $this->request->getPost('id'),
+            'konsumen_tipe_id' => $this->request->getPost('konsumen_tipe_id'),
+            'produk_id'        => $this->request->getPost('produk_id'),
+            'harga'            => $this->request->getPost('harga'),
+        ];
+    }
+}
